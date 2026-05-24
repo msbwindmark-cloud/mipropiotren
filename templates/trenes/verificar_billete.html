@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm text-center">
+            <div class="card-header bg-dark text-white pt-3">
+                <h3 class="mb-0">Verificación de Billete a Bordo</h3>
+            </div>
+            <div class="card-body py-5">
+                {% if billete %}
+                    {% if ya_validado %}
+                        <div class="mb-4 text-warning">
+                            <i class="bi bi-exclamation-triangle-fill" style="font-size: 4rem;"></i>
+                        </div>
+                        <h2 class="text-warning fw-bold">BILLETE YA UTILIZADO</h2>
+                        <p class="lead">Este billete ya fue validado y marcado como usado anteriormente.</p>
+                    {% elif validacion_exitosa %}
+                        <div class="mb-4 text-success">
+                            <i class="bi bi-check-circle-fill" style="font-size: 4rem;"></i>
+                        </div>
+                        <h2 class="text-success fw-bold">BILLETE VÁLIDO</h2>
+                        <p class="lead">Pasajero: <strong>{{ billete.usuario.get_full_name|default:billete.usuario.username }}</strong></p>
+                        <p>Coche {{ billete.asiento.coche }} - N° {{ billete.asiento.numero }}</p>
+                        <p class="text-muted">El sistema ha marcado este billete como utilizado.</p>
+                    {% else %}
+                        <div class="mb-4 text-info">
+                            <i class="bi bi-ticket-detailed" style="font-size: 4rem;"></i>
+                        </div>
+                        <h3 class="fw-bold">{{ billete.codigo_reserva }}</h3>
+                        <p>Estado actual: <span class="badge bg-secondary">{{ billete.estado }}</span></p>
+                        {% if billete.estado == 'PAGADO' %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-lg mt-3 w-100">Confirmar Ingreso al Tren</button>
+                            </form>
+                        {% else %}
+                            <p class="text-danger fw-bold mt-3">Billete no válido para abordar (Estado: {{ billete.estado }}).</p>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                    <h2 class="text-danger fw-bold">BILLETE NO ENCONTRADO</h2>
+                    <p>El código escaneado no es válido o ha sido eliminado del sistema.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

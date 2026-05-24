@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center py-5 mb-5 bg-primary text-white rounded shadow-sm" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+    <h1 class="display-4 fw-bold">Bienvenido a TrenesExpress</h1>
+    <p class="lead">Reserva tus billetes de tren de forma rápida y segura.</p>
+</div>
+
+<h3 class="mb-4 text-secondary">Próximos Viajes Disponibles</h3>
+<div class="row g-4">
+    {% for viaje in viajes %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-primary fs-6">{{ viaje.tren.get_modelo_display }}</span>
+                    <h5 class="card-title text-dark mb-0 fw-bold">{{ viaje.precio_especifico }} €</h5>
+                </div>
+                <h4 class="card-subtitle mb-2 text-primary fw-bold">{{ viaje.ruta.origen }} <i class="bi bi-arrow-right mx-2"></i> {{ viaje.ruta.destino }}</h4>
+                <p class="card-text text-muted mb-1"><small>Salida: {{ viaje.hora_salida|date:"d M Y, H:i" }}</small></p>
+                <p class="card-text text-muted mb-3"><small>Llegada: {{ viaje.hora_llegada|date:"d M Y, H:i" }}</small></p>
+                <a href="{% url 'mapa_rutas' viaje.id %}" class="btn btn-outline-primary w-100">Ver Ruta y Comprar</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">No hay viajes disponibles en este momento.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Sección de Subastas (Chollos) -->
+<h3 class="mt-5 mb-4 text-warning fw-bold">🔥 Bolsa de Subastas (Chollos de última hora con 30% Dto.)</h3>
+<div class="row g-4 mb-5">
+    {% for sub in subastas %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-warning border shadow-sm" style="background-color: #fffbeb;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-warning text-dark fs-6">Subasta -30%</span>
+                    <h5 class="card-title text-success mb-0 fw-bold">
+                        <s>{{ sub.viaje.precio_especifico }} €</s> <br>
+                        <!-- 30% descuento -->
+                        {% widthratio sub.viaje.precio_especifico 100 70 %} €
+                    </h5>
+                </div>
+                <h4 class="card-subtitle mb-2 text-dark fw-bold">{{ sub.viaje.ruta.origen }} <i class="bi bi-arrow-right mx-2 text-warning"></i> {{ sub.viaje.ruta.destino }}</h4>
+                <p class="card-text text-muted mb-1"><small>Salida: {{ sub.viaje.hora_salida|date:"d M Y, H:i" }}</small></p>
+                <p class="card-text text-muted mb-3"><small>Asiento: Coche {{ sub.asiento.coche }} - N° {{ sub.asiento.numero }}</small></p>
+                <form action="{% url 'comprar_subasta' sub.codigo_reserva %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning w-100 fw-bold">Comprar con Descuento</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-light border text-muted">No hay billetes en subasta ahora mismo. ¡Los usuarios recuperan su dinero subastándolos aquí si no pueden viajar!</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0">Abrir Reclamación</h3>
+            </div>
+            <div class="card-body p-4">
+                <p>Estás a punto de abrir una reclamación para el billete <strong>{{ billete.codigo_reserva }}</strong>.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Asunto</label>
+                        <input type="text" name="asunto" class="form-control" required placeholder="Ej: Retraso en el tren, cobro indebido...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mensaje / Detalles de la Incidencia</label>
+                        <textarea name="mensaje" class="form-control" rows="5" required placeholder="Explica detalladamente lo sucedido..."></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'panel_usuario' %}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-danger">Enviar Reclamación</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

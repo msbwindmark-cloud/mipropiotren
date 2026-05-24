@@ -1,0 +1,67 @@
+Edited admin.py
+
+¡Listo! He configurado el panel de administrador de Django. 
+
+He modificado el archivo `core/admin.py` para que puedas gestionar tus **Registros** desde ahí, con filtros por fecha, tipo, usuario, y una barra de búsqueda para que sea súper fácil encontrar cualquier registro.
+
+### Cómo acceder al panel Admin:
+
+1. Abre una terminal y arranca tu servidor:
+   ```powershell
+   .\venv\Scripts\Activate.ps1
+   cd gestion_ozaz
+   python manage.py runserver
+   ```
+2. En tu navegador, ve a: [http://127.0.0.1:8000/admin](http://127.0.0.1:8000/admin)
+3. Inicia sesión con el superusuario que te creé antes:
+   - **Usuario:** `admin`
+   - **Contraseña:** `admin`
+
+¡Y ahí tendrás control total sobre tu base de datos con la interfaz nativa de Django! ¿Quieres que añadamos alguna otra funcionalidad o iniciamos el servidor para que lo veas?
+
+
+
+
+Ran command: `.\venv\Scripts\Activate.ps1`
+Ran command: `cd .\gestion_ozaz\`
+Edited views.py
+Edited base.html
+
+Ese error ocurre porque **el archivo Excel que subiste no tiene exactamente los nombres de columnas que el código espera**.
+
+El código que teníamos buscaba una columna llamada exactamente `Type` (con la "T" mayúscula), pero parece que tu Excel no la tiene (tal vez dice "tipo", "Tipo", o tiene un espacio extra). 
+
+### Lo que he hecho para solucionarlo:
+Acabo de modificar el código (`views.py` y `base.html`) para que **la aplicación no se rompa** (no te vuelva a dar esa pantalla amarilla). Ahora, si las columnas están mal, simplemente te devolverá al Dashboard y te mostrará un mensaje rojo amigable diciéndote qué columna exacta falta.
+
+### ¿Cómo solucionarlo en tu Excel?
+Abre tu archivo Excel y asegúrate de que la primera fila (los encabezados) tenga **exactamente** estos nombres (respetando mayúsculas y la tilde):
+
+1. `Date`
+2. `Type`
+3. `Désignation`
+4. `Montant`
+
+Si guardas el Excel con esos nombres exactos y lo vuelves a subir, ¡funcionará perfectamente! Pruébalo y me cuentas.
+
+
+
+Edited views.py
+
+¡Hecho! He visto la captura de pantalla de tu Excel y lo he adaptado.
+
+He modificado el código para que reconozca **exactamente las columnas de tu Excel**:
+1. `Date`
+2. `Type (Produit ou Charge)`
+3. `Désignation`
+4. `Montant (MAD)`
+
+Además, me he dado cuenta de que en tu Excel los montos vienen con formato como `3.920,00 DH`. He programado la función para que **limpie eso automáticamente**:
+- Le quitará el " DH" o " dh".
+- Entenderá que el punto `.` es para los miles y la coma `,` es para los decimales (formato europeo/marroquí).
+- Convertirá todo eso a números limpios para la base de datos sin que tú tengas que tocar nada en el Excel.
+
+¡Sube el archivo de nuevo, ahora debería tragárselo sin ningún problema!
+
+
+

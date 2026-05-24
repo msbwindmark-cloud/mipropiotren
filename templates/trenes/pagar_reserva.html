@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0 text-center">Pasarela de Pago</h3>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <h4 class="fw-bold">Reserva: {{ billete.codigo_reserva }}</h4>
+                    <p class="text-muted mb-1">{{ billete.viaje.ruta.origen }} - {{ billete.viaje.ruta.destino }}</p>
+                    <h2 class="text-primary fw-bold"><span id="precio-total">{{ billete.viaje.precio_especifico }}</span> €</h2>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Compensación de Huella de Carbono Toggle -->
+                    <div class="card border-success bg-light mb-4 shadow-xs">
+                        <div class="card-body py-3 d-flex align-items-center">
+                            <div class="form-check form-switch me-3 fs-4">
+                                <input class="form-check-input" type="checkbox" name="compensacion_co2" id="co2Checkbox" style="cursor: pointer;">
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-success">🌱 Compensar mi Huella de Carbono (+1.50€)</h6>
+                                <small class="text-muted">Añadiremos 1.50€ para proyectos certificados de reforestación y tu billete tendrá el sello ECO.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Número de Tarjeta (Simulación)</label>
+                        <input type="text" class="form-control" placeholder="**** **** **** ****" required value="4000 1234 5678 9010">
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Caducidad</label>
+                            <input type="text" class="form-control" placeholder="MM/YY" required value="12/30">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">CVV</label>
+                            <input type="text" class="form-control" placeholder="***" required value="123">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100 btn-lg mt-3 fw-bold">Confirmar Pago y Generar Billete</button>
+                </form>
+
+                <script>
+                    document.addEventListener("DOMContentLoaded", function() {
+                        const checkbox = document.getElementById("co2Checkbox");
+                        const precioSpan = document.getElementById("precio-total");
+                        const precioBase = parseFloat("{{ billete.viaje.precio_especifico|escapejs }}");
+                        
+                        checkbox.addEventListener("change", function() {
+                            if (checkbox.checked) {
+                                precioSpan.textContent = (precioBase + 1.50).toFixed(2);
+                            } else {
+                                precioSpan.textContent = precioBase.toFixed(2);
+                            }
+                        });
+                    });
+                </script>
+                <div class="text-center mt-3">
+                    <a href="{% url 'detalle_reserva' billete.codigo_reserva %}" class="text-muted text-decoration-none">Cancelar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

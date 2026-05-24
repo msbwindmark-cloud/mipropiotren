@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura_{{ billete.codigo_reserva }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+            padding: 30px;
+        }
+        .invoice-card {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid #e2e8f0;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+        .invoice-header {
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+        }
+        .brand-name {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1e3a8a;
+        }
+        .paid-stamp {
+            border: 3px solid #10b981;
+            color: #10b981;
+            font-size: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 8px 16px;
+            display: inline-block;
+            transform: rotate(-5deg);
+            border-radius: 8px;
+        }
+        .print-btn {
+            max-width: 800px;
+            margin: 20px auto 0 auto;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            .invoice-card {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="invoice-card">
+        <!-- Cabecera -->
+        <div class="invoice-header d-flex justify-content-between align-items-center">
+            <div>
+                <div class="brand-name">🚆 TrenesExpress</div>
+                <small class="text-muted">TrenesExpress S.A. | NIF: A-12345678</small><br>
+                <small class="text-muted">Calle de la Estación Central, 45, Madrid, España</small>
+            </div>
+            <div>
+                <div class="paid-stamp">PAGADO</div>
+            </div>
+        </div>
+
+        <div class="row mb-5">
+            <div class="col-6">
+                <h6 class="text-muted text-uppercase fw-bold mb-2">Facturado a:</h6>
+                <div class="fw-bold">{{ billete.usuario.get_full_name|default:billete.usuario.username }}</div>
+                <div>Email: {{ billete.usuario.email }}</div>
+                <div>NIF/DNI: Reg. Pasajero ES-{{ billete.usuario.id }}</div>
+            </div>
+            <div class="col-6 text-end">
+                <h6 class="text-muted text-uppercase fw-bold mb-2">Datos de Factura:</h6>
+                <div><strong>N° Factura:</strong> INV-{{ billete.codigo_reserva }}</div>
+                <div><strong>Fecha Emisión:</strong> {{ billete.fecha_reserva|date:"d/m/Y H:i" }}</div>
+                <div><strong>Método Pago:</strong> Tarjeta Crédito (Simulada)</div>
+            </div>
+        </div>
+
+        <!-- Concepto -->
+        <h6 class="fw-bold text-secondary text-uppercase mb-3">Detalle del Servicio</h6>
+        <div class="table-responsive mb-4">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Descripción</th>
+                        <th class="text-center">Origen / Destino</th>
+                        <th class="text-center">Asiento</th>
+                        <th class="text-end">Importe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <strong>Billete de Tren</strong><br>
+                            <small class="text-muted">Tren: {{ billete.viaje.tren.nombre }} ({{ billete.viaje.tren.get_modelo_display }})</small><br>
+                            <small class="text-muted">Salida: {{ billete.viaje.hora_salida|date:"d/m/Y H:i" }}</small>
+                        </td>
+                        <td class="text-center">{{ billete.viaje.ruta.origen }} a {{ billete.viaje.ruta.destino }}</td>
+                        <td class="text-center">Coche {{ billete.asiento.coche }} - N° {{ billete.asiento.numero }}</td>
+                        <td class="text-end">{{ precio_base }} €</td>
+                    </tr>
+                    {% if billete.compensacion_co2 %}
+                    <tr>
+                        <td>
+                            <strong>Compensación Ecológica de Huella de Carbono</strong><br>
+                            <small class="text-muted">Contribución voluntaria a proyectos de reforestación certificados</small>
+                        </td>
+                        <td class="text-center">-</td>
+                        <td class="text-center">-</td>
+                        <td class="text-end">1.50 €</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totales -->
+        <div class="row justify-content-end">
+            <div class="col-md-5">
+                <div class="d-flex justify-content-between p-2 border-bottom">
+                    <span class="text-muted">Subtotal (Sujeto a 10% IVA):</span>
+                    <span>{{ subtotal }} €</span>
+                </div>
+                <div class="d-flex justify-content-between p-2 border-bottom">
+                    <span class="text-muted">IVA (10%):</span>
+                    <span>{{ iva }} €</span>
+                </div>
+                <div class="d-flex justify-content-between p-2 fw-bold fs-5 mt-2 text-primary">
+                    <span>Total Factura:</span>
+                    <span>{{ total }} €</span>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4" style="border-color: #f1f5f9;">
+        <div class="text-center text-muted small">
+            Gracias por viajar con nosotros y apoyar un modelo de transporte sostenible. 🌱
+        </div>
+    </div>
+
+    <!-- Botones de Acción flotantes -->
+    <div class="print-btn">
+        <button onclick="window.close();" class="btn btn-outline-secondary">Cerrar Ventana</button>
+        <button onclick="window.print();" class="btn btn-primary px-4 fw-bold">🖨️ Imprimir Factura</button>
+    </div>
+
+</body>
+</html>

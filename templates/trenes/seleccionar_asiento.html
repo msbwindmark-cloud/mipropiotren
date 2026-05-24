@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <h2 class="text-primary fw-bold">Selección de Asiento</h2>
+        <p class="text-muted">{{ viaje.ruta.origen }} <i class="bi bi-arrow-right"></i> {{ viaje.ruta.destino }} | {{ viaje.hora_salida|date:"d M Y, H:i" }}</p>
+    </div>
+
+    <div class="col-md-10 mx-auto">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form action="{% url 'crear_reserva' viaje.id %}" method="post">
+                    {% csrf_token %}
+                    <h5 class="mb-4 fw-bold text-secondary">Elige tu asiento para el tren {{ viaje.tren.nombre }}</h5>
+                    
+                    <div class="row g-3 mb-4">
+                        {% for asiento in asientos %}
+                        <div class="col-md-3 col-sm-6">
+                            {% if asiento.ocupado %}
+                                <!-- Asiento Ocupado con su preferencia social -->
+                                <div class="border rounded p-3 text-center d-flex flex-column align-items-center bg-light text-muted position-relative h-100" style="opacity: 0.8; border-style: dashed !important;">
+                                    <span class="position-absolute top-0 start-50 translate-middle badge rounded-pill bg-secondary fs-8">
+                                        {% if asiento.pref_code == 'SILENCIO' %}🤫{% elif asiento.pref_code == 'MASCOTA' %}🐾{% elif asiento.pref_code == 'FAMILIA' %}👨‍👩‍👧‍👦{% elif asiento.pref_code == 'CHARLAR' %}💬{% else %}🚄{% endif %}
+                                    </span>
+                                    <strong class="mt-1">Coche {{ asiento.obj.coche }} - N° {{ asiento.obj.numero }}</strong>
+                                    <small class="text-danger small fw-bold">Ocupado</small>
+                                    <small class="text-muted mt-1" style="font-size: 0.75rem;">{{ asiento.preferencia }}</small>
+                                </div>
+                            {% else %}
+                                <!-- Asiento Libre Seleccionable -->
+                                <div class="form-check border rounded p-3 text-center d-flex flex-column align-items-center bg-white hover-shadow h-100 position-relative" style="cursor: pointer; border-color: #3b82f6 !important;" onclick="document.getElementById('asiento_{{ asiento.id }}').checked = true;">
+                                    <input class="form-check-input mb-2" type="radio" name="asiento_id" id="asiento_{{ asiento.id }}" value="{{ asiento.obj.id }}" required>
+                                    <label class="form-check-label w-100 stretched-link" for="asiento_{{ asiento.id }}">
+                                        <strong>Coche {{ asiento.obj.coche }} - N° {{ asiento.obj.numero }}</strong><br>
+                                        <small class="text-primary fw-bold">{{ asiento.obj.get_clase_display }}</small><br>
+                                        <small class="text-muted text-uppercase" style="font-size: 0.75rem;">{{ asiento.obj.get_posicion_display }}</small>
+                                    </label>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <div class="alert alert-warning">No hay asientos disponibles en este tren.</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Selección de Preferencia Social -->
+                    <div class="bg-light p-3 rounded mb-4">
+                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-people-fill text-primary"></i> Mapa Social: ¿Cómo prefieres viajar?</h6>
+                        <p class="text-muted small">Tu preferencia se mostrará de forma anónima a otros usuarios para ayudarles a elegir su asiento ideal.</p>
+                        <select name="preferencia_pasajero" class="form-select form-select-lg border-primary">
+                            {% for code, label in preferencias %}
+                                <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mt-4 d-flex justify-content-between align-items-center">
+                        <a href="{% url 'mapa_rutas' viaje.id %}" class="btn btn-outline-secondary btn-lg">Atrás al Mapa</a>
+                        <button type="submit" class="btn btn-primary btn-lg px-5 fw-bold">Reservar Asiento Seleccionado</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

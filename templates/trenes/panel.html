@@ -1,0 +1,1069 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- 🏆 Bloque de Gamificación: Eco-Pasaporte -->
+    <div class="col-12 mb-4">
+        <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #065f46 0%, #047857 100%); border-radius: 16px;">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8 mb-3 mb-md-0">
+                        <div class="d-flex align-items-center">
+                            <div class="fs-1 me-3">🏆</div>
+                            <div>
+                                <h3 class="fw-bold mb-0">Eco-Pasaporte del Viajero</h3>
+                                <p class="mb-2 text-light" style="opacity: 0.9;">¡Viaja de forma sostenible y sube de nivel!</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between mb-1 small fw-bold">
+                                <span>Nivel {{ nivel }}</span>
+                                <span>{{ eco_puntos }} / {% widthratio nivel 1 1000 %} Eco-Puntos</span>
+                            </div>
+                            <div class="progress" style="height: 12px; background-color: rgba(255,255,255,0.25);">
+                                <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ porcentaje_progreso }}%;" aria-valuenow="{{ porcentaje_progreso }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <small class="text-light mt-1 d-block" style="opacity: 0.85;">Siguiente nivel al alcanzar los {% widthratio nivel 1 1000 %} puntos.</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 text-md-end border-md-start border-light ps-md-4">
+                        <h6 class="fw-bold text-uppercase tracking-wider text-warning mb-2">Tus Insignias</h6>
+                        <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                            {% for ins in insignias %}
+                                <span class="badge bg-warning text-dark py-2 px-3 fs-7" title="{{ ins.desc }}" style="cursor: help;">
+                                    {{ ins.nombre }}
+                                </span>
+                            {% empty %}
+                                <span class="text-light small" style="opacity: 0.8;">¡Compensa la huella o viaja en AVE para ganar insignias!</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Desafíos Ecológicos Semanales -->
+                <hr style="border-color: rgba(255,255,255,0.25);">
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="fw-bold text-uppercase tracking-wider text-warning mb-3"><i class="bi bi-bullseye"></i> Desafíos Ecológicos de la Semana</h6>
+                        <div class="row g-3">
+                            {% for des in desafios %}
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 h-100" style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15);">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="fw-bold mb-0 {% if des.completado %}text-decoration-line-through{% endif %}" style="font-size: 0.95rem;">{{ des.nombre }}</h6>
+                                        {% if des.completado %}
+                                            <span class="badge bg-success">Completado</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">{{ des.premio }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="small mb-0 text-light" style="opacity: 0.85; font-size: 0.8rem;">{{ des.desc }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🌲 El Bosque Comunitario TrenesExpress -->
+    <div class="col-md-12 mb-4">
+        <div class="card shadow-sm border-0 bg-white" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-lg-6 mb-4 mb-lg-0">
+                        <h4 class="fw-bold text-success mb-2"><i class="bi bi-tree-fill"></i> El Bosque Sostenible Comunitario</h4>
+                        <p class="mb-4 text-muted small">Cada billete reservado reduce las emisiones comparado con el coche o avión. ¡Compensar tu viaje planta árboles y expande este pulmón verde en vivo!</p>
+                        
+                        <div class="row g-3">
+                           <div class="col-6">
+                               <div class="p-3 rounded bg-light border border-light-subtle text-center">
+                                   <h4 class="fw-bold text-success mb-1">{{ co2_ahorrado }} kg</h4>
+                                   <small class="text-muted text-uppercase small" style="font-size: 0.7rem;">CO2 Evitado Total</small>
+                               </div>
+                           </div>
+                           <div class="col-6">
+                               <div class="p-3 rounded bg-light border border-light-subtle text-center">
+                                   <h4 class="fw-bold text-success mb-1">{{ arboles_equivalentes }}</h4>
+                                   <small class="text-muted text-uppercase small" style="font-size: 0.7rem;">Árboles Plantados</small>
+                               </div>
+                           </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <div class="p-3 bg-light rounded border border-light-subtle text-center position-relative overflow-hidden" style="min-height: 160px; max-height: 160px; background: radial-gradient(circle, #f0fdf4 0%, #dcfce7 100%);">
+                            <div class="position-absolute bottom-0 start-50 translate-middle-x w-100 px-3 d-flex flex-wrap justify-content-center align-items-end" style="height: 130px; gap: 8px;">
+                                {% for i in "x"|ljust:arboles_equivalentes %}
+                                    <svg width="24" height="40" viewBox="0 0 30 50" class="mb-2" style="animation: bounce 2s infinite alternate; animation-delay: 0.{{ forloop.counter }}s;">
+                                        <!-- Trunk -->
+                                        <rect x="13" y="30" width="4" height="20" fill="#78350f" />
+                                        <!-- Leaves -->
+                                        <polygon points="15,0 0,35 30,35" fill="#047857" />
+                                        <polygon points="15,10 5,30 25,30" fill="#059669" />
+                                        <polygon points="15,18 8,28 22,28" fill="#10b981" />
+                                    </svg>
+                                {% empty %}
+                                    <span class="text-muted small pb-4">¡Compensa un billete para plantar el primer pino! 🌱</span>
+                                {% endfor %}
+                            </div>
+                            <span class="position-absolute bottom-0 end-0 m-2 badge bg-success bg-opacity-75 small" style="font-size: 0.65rem;">Vista del Bosque en Vivo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Título Principal -->
+    <div class="col-12 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="fw-bold text-primary mb-0"><i class="bi bi-person-circle"></i> Mi Panel de Viajes</h2>
+        <div class="d-flex gap-2">
+            {% if user.is_staff %}
+            <button class="btn btn-danger fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#adminReservasModal">
+                <i class="bi bi-shield-lock-fill me-1"></i> Control Global Billetes
+            </button>
+            {% endif %}
+            <a href="{% url 'exportar_historial_excel' %}" class="btn btn-success fw-bold shadow-sm">
+                <i class="bi bi-file-earmark-excel-fill me-2"></i> Descargar Historial (Excel)
+            </a>
+            <button class="btn btn-info text-white fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#statsModal">
+                <i class="bi bi-pie-chart-fill me-2"></i> Ver Mis Estadísticas
+            </button>
+        </div>
+    </div>
+
+    <!-- 🚄 Mis Reservas -->
+    <div class="col-md-12 mb-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h4 class="card-title fw-bold text-secondary mb-4"><i class="bi bi-ticket-perforated"></i> Mis Reservas</h4>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Localizador</th>
+                                <th>Ruta</th>
+                                <th>Fecha y Hora</th>
+                                <th>Asiento</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for billete in billetes %}
+                            <tr>
+                                <td><span class="fw-bold text-primary">{{ billete.codigo_reserva }}</span></td>
+                                <td>{{ billete.viaje.ruta.origen }} <i class="bi bi-arrow-right mx-1"></i> {{ billete.viaje.ruta.destino }}</td>
+                                <td>{{ billete.viaje.hora_salida|date:"d/m/Y H:i" }}</td>
+                                <td>C.{{ billete.asiento.coche }} - N°{{ billete.asiento.numero }}</td>
+                                <td>
+                                    {% if billete.estado == 'PAGADO' %}
+                                        <span class="badge bg-success">Pagado</span>
+                                    {% elif billete.estado == 'PENDIENTE' %}
+                                        <span class="badge bg-warning text-dark">Pendiente</span>
+                                    {% elif billete.estado == 'ANULADO' %}
+                                        <span class="badge bg-danger">Anulado</span>
+                                    {% elif billete.estado == 'UTILIZADO' %}
+                                        <span class="badge bg-info text-dark">A bordo 🚆</span>
+                                    {% elif billete.estado == 'SUBASTA' %}
+                                        <span class="badge bg-warning text-dark">En Subasta 🔥</span>
+                                    {% elif billete.estado == 'REEMBOLSADO' %}
+                                        <span class="badge bg-secondary">Reembolsado</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'detalle_reserva' billete.codigo_reserva %}" class="btn btn-sm btn-outline-primary">Detalle</a>
+                                        
+                                        {% if billete.estado == 'UTILIZADO' %}
+                                            <button class="btn btn-sm btn-warning text-dark fw-bold" data-bs-toggle="modal" data-bs-target="#bistroModal_{{ billete.codigo_reserva }}">
+                                                🛒 Bistro
+                                            </button>
+                                            <button class="btn btn-sm btn-dark text-warning fw-bold" data-bs-toggle="modal" data-bs-target="#simulatorModal_{{ billete.codigo_reserva }}" onclick="startTrainSimulator('{{ billete.codigo_reserva }}');">
+                                                🕹️ Sim. AVE
+                                            </button>
+                                            <button class="btn btn-sm btn-success fw-bold text-white" data-bs-toggle="modal" data-bs-target="#zenModal_{{ billete.codigo_reserva }}" onclick="initZenTrack('{{ billete.codigo_reserva }}');">
+                                                🤫 Zen-Track
+                                            </button>
+                                            <button class="btn btn-sm btn-primary fw-bold" data-bs-toggle="modal" data-bs-target="#diarioModal_{{ billete.codigo_reserva }}">
+                                                💬 Diario
+                                            </button>
+                                        {% endif %}
+                                        
+                                        <a href="{% url 'crear_reclamacion' billete.codigo_reserva %}" class="btn btn-sm btn-outline-danger">Reclamar</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No tienes reservas activas actualmente. <br><a href="{% url 'inicio' %}" class="btn btn-primary mt-3">Buscar Viajes</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🛒 Bistro Express: Tus pedidos a bordo -->
+    {% if pedidos_bistro %}
+    <div class="col-md-12 mb-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h4 class="card-title fw-bold text-warning mb-4"><i class="bi bi-cup-hot-fill"></i> Bistro Express: Tus pedidos a bordo</h4>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Artículos</th>
+                                <th>Entrega</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ped in pedidos_bistro %}
+                            <tr>
+                                <td>{{ ped.fecha_pedido|date:"d/m/Y H:i" }}</td>
+                                <td>{{ ped.items }}</td>
+                                <td>Coche {{ ped.billete.asiento.coche }} - Asiento {{ ped.billete.asiento.numero }}</td>
+                                <td>
+                                    <span class="badge {% if ped.estado == 'ENTREGADO' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                        {{ ped.get_estado_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 💬 Sección de Reclamaciones -->
+    <div class="col-md-12 mb-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h4 class="card-title fw-bold text-secondary mb-4"><i class="bi bi-chat-left-text"></i> Mis Reclamaciones</h4>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Billete Asociado</th>
+                                <th>Asunto</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rec in reclamaciones %}
+                            <tr>
+                                <td>{{ rec.fecha_creacion|date:"d/m/Y" }}</td>
+                                <td><a href="{% url 'detalle_reserva' rec.billete.codigo_reserva %}">{{ rec.billete.codigo_reserva }}</a></td>
+                                <td>{{ rec.asunto }}</td>
+                                <td>
+                                    <span class="badge {% if rec.estado == 'RESUELTA' %}bg-success{% elif rec.estado == 'EN_PROCESO' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                        {{ rec.get_estado_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No tienes reclamaciones activas.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Estadísticas (Queso) -->
+<div class="modal fade" id="statsModal" tabindex="-1" aria-labelledby="statsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold" id="statsModalLabel"><i class="bi bi-pie-chart-fill"></i> Estadísticas de Mis Compras</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center p-4">
+        <canvas id="comprasChart" style="max-height: 300px;"></canvas>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modales para Bistro Express (Pedidos Cafetería) -->
+{% for billete in billetes_utilizados %}
+<div class="modal fade" id="bistroModal_{{ billete.codigo_reserva }}" tabindex="-1" aria-labelledby="bistroModalLabel_{{ billete.codigo_reserva }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title fw-bold" id="bistroModalLabel_{{ billete.codigo_reserva }}"><i class="bi bi-cup-hot-fill"></i> Bistro Express A Bordo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{% url 'realizar_pedido_cafeteria' billete.codigo_reserva %}" method="post">
+        {% csrf_token %}
+        <div class="modal-body p-4">
+            <p>Estás a bordo del tren. Pide lo que te apetezca y te lo llevaremos al <strong>Coche {{ billete.asiento.coche }} - Asiento {{ billete.asiento.numero }}</strong>.</p>
+            <hr>
+            <h6 class="fw-bold mb-3 text-secondary">Cafetería & Bebidas</h6>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="productos" value="Café Solo (1.50€)" id="prod1_{{ billete.id }}">
+                <label class="form-check-label" for="prod1_{{ billete.id }}">☕ Café Solo — 1.50€</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="productos" value="Zumo de Naranja (2.20€)" id="prod2_{{ billete.id }}">
+                <label class="form-check-label" for="prod2_{{ billete.id }}">🍊 Zumo de Naranja Natural — 2.20€</label>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="productos" value="Refresco de Cola (2.00€)" id="prod3_{{ billete.id }}">
+                <label class="form-check-label" for="prod3_{{ billete.id }}">🥤 Refresco de Cola — 2.00€</label>
+            </div>
+            
+            <h6 class="fw-bold mb-3 text-secondary">Comida & Snacks</h6>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="productos" value="Cruasán de Mantequilla (1.80€)" id="prod4_{{ billete.id }}">
+                <label class="form-check-label" for="prod4_{{ billete.id }}">🥐 Cruasán de Mantequilla — 1.80€</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="productos" value="Bocadillo de Jamón Ibérico (4.50€)" id="prod5_{{ billete.id }}">
+                <label class="form-check-label" for="prod5_{{ billete.id }}">🥪 Bocadillo de Jamón Ibérico — 4.50€</label>
+            </div>
+        </div>
+        <div class="modal-footer border-0">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-warning fw-bold text-dark">Realizar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Modales para Simulador del AVE -->
+{% for billete in billetes_utilizados %}
+<div class="modal fade" id="simulatorModal_{{ billete.codigo_reserva }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="simulatorModalLabel_{{ billete.codigo_reserva }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg bg-dark text-white">
+      <div class="modal-header border-bottom border-secondary bg-black">
+        <h5 class="modal-title fw-bold text-warning" id="simulatorModalLabel_{{ billete.codigo_reserva }}"><i class="bi bi-controller"></i> Cabina de Conducción AVE: {{ billete.codigo_reserva }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" onclick="location.reload();"></button>
+      </div>
+      <div class="modal-body text-center p-4">
+        <canvas id="trainCanvas_{{ billete.codigo_reserva }}" width="700" height="250" class="border border-secondary bg-black rounded w-100 mb-3" style="display: block; max-height: 250px;"></canvas>
+        
+        <div class="p-3 bg-secondary bg-opacity-25 rounded text-start">
+            <h6 class="fw-bold text-warning mb-2"><i class="bi bi-info-circle-fill"></i> Instrucciones de Conducción:</h6>
+            <ul class="small mb-0 text-light-emphasis" style="padding-left: 20px;">
+                <li>Mantén pulsado **ESPACIO** o mantén pulsado el **CLIC/TOQUE** sobre el canvas para **Acelerar**.</li>
+                <li>Suelta para dejar que el tren ruede libremente o **Frene**.</li>
+                <li>Mantén la velocidad en la **zona verde (250-320 km/h)** para viajar en hora.</li>
+                <li>⚠️ ¡Alerta con las **curvas**! Cuando veas el aviso de curva, debes reducir tu velocidad por debajo de **200 km/h** o el tren descarrilará de inmediato.</li>
+            </ul>
+        </div>
+      </div>
+      <div class="modal-footer border-top border-secondary">
+        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal" onclick="location.reload();">Salir de la Cabina</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Modales para Zen-Track (Aislamiento Acústico) -->
+{% for billete in billetes_utilizados %}
+<div class="modal fade" id="zenModal_{{ billete.codigo_reserva }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="zenModalLabel_{{ billete.codigo_reserva }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg bg-dark text-white">
+      <div class="modal-header border-bottom border-success bg-black">
+        <h5 class="modal-title fw-bold text-success" id="zenModalLabel_{{ billete.codigo_reserva }}"><i class="bi bi-soundwave"></i> Zen-Track: Aislamiento Acústico</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" onclick="stopZenTrack();"></button>
+      </div>
+      <div class="modal-body p-4 text-center">
+          <div class="mb-4">
+              <div class="fs-1 text-success mb-2"><i class="bi bi-headphones"></i></div>
+              <h6 class="fw-bold">Generador de Ruido Blanco y Frecuencias Relajantes</h6>
+              <p class="small text-muted">Diseñado especialmente para el **Vagón de Silencio Coche {{ billete.asiento.coche }}**. Mezcla los canales de audio a tu gusto.</p>
+          </div>
+          
+          <!-- Controls -->
+          <div class="mb-3 text-start">
+              <label class="form-label small text-success fw-bold d-flex justify-content-between">
+                  <span>🌊 Ruido Blanco Aerodinámico</span>
+                  <span id="label_hiss_{{ billete.codigo_reserva }}">50%</span>
+              </label>
+              <input type="range" class="form-range" id="vol_hiss_{{ billete.codigo_reserva }}" min="0" max="1" step="0.05" value="0.5" oninput="adjustZenVolume('hiss', this.value, '{{ billete.codigo_reserva }}')">
+          </div>
+          
+          <div class="mb-3 text-start">
+              <label class="form-label small text-info fw-bold d-flex justify-content-between">
+                  <span>🌧️ Lluvia Relajante en Vía</span>
+                  <span id="label_rain_{{ billete.codigo_reserva }}">30%</span>
+              </label>
+              <input type="range" class="form-range" id="vol_rain_{{ billete.codigo_reserva }}" min="0" max="1" step="0.05" value="0.3" oninput="adjustZenVolume('rain', this.value, '{{ billete.codigo_reserva }}')">
+          </div>
+
+          <div class="mb-4 text-start">
+              <label class="form-label small text-warning fw-bold d-flex justify-content-between">
+                  <span>🚄 Latido Rítmico de Vías</span>
+                  <span id="label_click_{{ billete.codigo_reserva }}">20%</span>
+              </label>
+              <input type="range" class="form-range" id="vol_click_{{ billete.codigo_reserva }}" min="0" max="1" step="0.05" value="0.2" oninput="adjustZenVolume('click', this.value, '{{ billete.codigo_reserva }}')">
+          </div>
+
+          <div class="d-flex justify-content-center gap-2">
+              <button type="button" class="btn btn-success fw-bold px-4" id="btn_play_{{ billete.codigo_reserva }}" onclick="toggleZenPlay('{{ billete.codigo_reserva }}')">
+                  <i class="bi bi-play-fill me-1"></i> Iniciar Sonido Zen
+              </button>
+          </div>
+      </div>
+      <div class="modal-footer border-top border-secondary">
+        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal" onclick="stopZenTrack();">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Modales para Diario de a Bordo (Mensajes Anónimos) -->
+{% for billete in billetes_utilizados %}
+<div class="modal fade" id="diarioModal_{{ billete.codigo_reserva }}" tabindex="-1" aria-labelledby="diarioModalLabel_{{ billete.codigo_reserva }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold" id="diarioModalLabel_{{ billete.codigo_reserva }}"><i class="bi bi-journal-text"></i> Diario de a Bordo: Viaje {{ billete.viaje.ruta.origen }} - {{ billete.viaje.ruta.destino }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+          <!-- Historial de mensajes -->
+          <h6 class="fw-bold text-secondary mb-3"><i class="bi bi-chat-left-quote"></i> Mensajes de la Tripulación:</h6>
+          <div class="p-3 bg-light rounded mb-4 overflow-y-auto" style="max-height: 200px;">
+              {% for msg in billete.viaje.mensajes_abordo.all %}
+                  <div class="mb-3 pb-2 border-bottom">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                          <strong class="text-primary small">{{ msg.autor_anonimo }} <span class="badge bg-secondary">Coche {{ msg.coche }}</span></strong>
+                          <small class="text-muted" style="font-size: 0.75rem;">{{ msg.fecha_creacion|date:"H:i" }}</small>
+                      </div>
+                      <p class="mb-0 small text-dark">{{ msg.contenido }}</p>
+                  </div>
+              {% empty %}
+                  <div class="text-center text-muted py-3 small">
+                      <i class="bi bi-chat-left-dots fs-3"></i><br>
+                      Nadie ha escrito en el diario de este viaje todavía. ¡Sé el primero!
+                  </div>
+              {% endfor %}
+          </div>
+          
+          <!-- Formulario para publicar -->
+          <hr>
+          <h6 class="fw-bold text-secondary mb-3"><i class="bi bi-pencil-square"></i> Deja un Mensaje en el Tablón:</h6>
+          <form action="{% url 'publicar_mensaje_abordo' billete.codigo_reserva %}" method="post">
+              {% csrf_token %}
+              <div class="row g-2 mb-2">
+                  <div class="col-6">
+                      <label class="form-label small text-muted mb-1">Tu Nombre/Alias:</label>
+                      <input type="text" class="form-control form-control-sm" name="autor_anonimo" placeholder="Pasajero Misterioso" value="Pasajero Anónimo">
+                  </div>
+                  <div class="col-6">
+                      <label class="form-label small text-muted mb-1">Tu Coche:</label>
+                      <input type="text" class="form-control form-control-sm text-center" value="Coche {{ billete.asiento.coche }}" readonly>
+                  </div>
+              </div>
+              <div class="mb-3">
+                  <label class="form-label small text-muted mb-1">Mensaje corto (máx 200 car.):</label>
+                  <textarea class="form-control form-control-sm" name="contenido" rows="2" placeholder="Ej: ¿Alguien tiene cargador en el Coche 2? o ¡Vistas espectaculares!" maxlength="200" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Compartir con el Tren</button>
+          </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% if user.is_staff %}
+<!-- Modal de Control Global de Billetes para Administradores -->
+<div class="modal fade" id="adminReservasModal" tabindex="-1" aria-labelledby="adminReservasModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content border-0 shadow-lg bg-white">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title fw-bold" id="adminReservasModalLabel">
+            <i class="bi bi-shield-lock-fill me-1"></i> Control Global de Billetes (Administración)
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 text-start">
+          <p class="text-muted small mb-4">
+              Como administrador del sistema, puedes auditar, revisar e inspeccionar las compras de billetes realizadas por todos los usuarios registrados en la plataforma.
+          </p>
+          
+          <div class="table-responsive" style="max-height: 450px;">
+              <table class="table table-hover table-striped align-middle small text-dark">
+                  <thead class="table-dark sticky-top">
+                      <tr>
+                          <th>Localizador</th>
+                          <th>Cliente / Usuario</th>
+                          <th>Viaje / Ruta</th>
+                          <th>Fecha y Hora</th>
+                          <th>Asiento / Clase</th>
+                          <th>Compensado CO2</th>
+                          <th>Precio</th>
+                          <th>Estado</th>
+                          <th>Acciones</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {% for b in todos_los_billetes %}
+                      <tr>
+                          <td><span class="fw-bold text-danger">{{ b.codigo_reserva }}</span></td>
+                          <td>
+                              <div class="d-flex flex-column">
+                                  <strong class="text-dark">{{ b.usuario.get_full_name|default:b.usuario.username }}</strong>
+                                  <small class="text-muted" style="font-size: 0.7rem;">@{{ b.usuario.username }} (ID #{{ b.usuario.id }})</small>
+                              </div>
+                          </td>
+                          <td>
+                              <div class="d-flex flex-column">
+                                  <strong>{{ b.viaje.ruta.origen }} <i class="bi bi-arrow-right mx-1 text-secondary"></i> {{ b.viaje.ruta.destino }}</strong>
+                                  <small class="text-muted" style="font-size: 0.7rem;">{{ b.viaje.tren.nombre }}</small>
+                              </div>
+                          </td>
+                          <td>
+                              <div class="d-flex flex-column">
+                                  <span>{{ b.viaje.hora_salida|date:"d/m/Y" }}</span>
+                                  <small class="text-muted">{{ b.viaje.hora_salida|date:"H:i" }} H</small>
+                              </div>
+                          </td>
+                          <td>
+                              <div class="d-flex flex-column">
+                                  <span>Coche {{ b.asiento.coche }} - Nº {{ b.asiento.numero }}</span>
+                                  <small class="badge bg-secondary bg-opacity-75 text-white" style="font-size: 0.6rem; width: fit-content;">{{ b.asiento.get_clase_display }}</small>
+                              </div>
+                          </td>
+                          <td class="text-center">
+                              {% if b.compensacion_co2 %}
+                                  <span class="text-success fs-5"><i class="bi bi-tree-fill"></i></span>
+                              {% else %}
+                                  <span class="text-muted fs-6"><i class="bi bi-dash-circle"></i></span>
+                              {% endif %}
+                          </td>
+                          <td>
+                              <span class="fw-bold text-success">{{ b.viaje.precio|floatformat:2 }} €</span>
+                          </td>
+                          <td>
+                              {% if b.estado == 'PAGADO' %}
+                                  <span class="badge bg-success text-white">Pagado</span>
+                              {% elif b.estado == 'PENDIENTE' %}
+                                  <span class="badge bg-warning text-dark">Pendiente</span>
+                              {% elif b.estado == 'ANULADO' %}
+                                  <span class="badge bg-danger text-white">Anulado</span>
+                              {% elif b.estado == 'UTILIZADO' %}
+                                  <span class="badge bg-info text-dark">A bordo 🚆</span>
+                              {% elif b.estado == 'SUBASTA' %}
+                                  <span class="badge bg-warning text-dark">En Subasta 🔥</span>
+                              {% elif b.estado == 'REEMBOLSADO' %}
+                                  <span class="badge bg-secondary text-white">Reembolsado</span>
+                              {% endif %}
+                          </td>
+                          <td>
+                              <div class="btn-group">
+                                  <a href="{% url 'detalle_reserva' b.codigo_reserva %}" class="btn btn-sm btn-outline-dark" style="font-size: 0.75rem;">Detalle</a>
+                                  {% if b.estado == 'PAGADO' %}
+                                      <a href="{% url 'descargar_billete_pdf' b.codigo_reserva %}" class="btn btn-sm btn-outline-danger" style="font-size: 0.75rem;"><i class="bi bi-printer"></i></a>
+                                  {% endif %}
+                              </div>
+                          </td>
+                      </tr>
+                      {% empty %}
+                      <tr>
+                          <td colspan="9" class="text-center py-4 text-muted">No hay registros de compras de billetes en el sistema.</td>
+                      </tr>
+                      {% endfor %}
+                  </tbody>
+              </table>
+          </div>
+      </div>
+      <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Cerrar Panel</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chartDataStr = '{{ chart_data|escapejs }}';
+        if (chartDataStr) {
+            const chartData = JSON.parse(chartDataStr);
+            const ctx = document.getElementById('comprasChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        data: chartData.data,
+                        backgroundColor: chartData.colors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+<script>
+let simulatorRunning = {};
+
+function startTrainSimulator(codigoReserva) {
+    if (simulatorRunning[codigoReserva]) return;
+    simulatorRunning[codigoReserva] = true;
+
+    const canvas = document.getElementById('trainCanvas_' + codigoReserva);
+    const ctx = canvas.getContext('2d');
+    
+    // Variables de juego
+    let velocity = 100; // km/h
+    let distance = 0; // metros
+    let totalDistance = 1000;
+    let alertCurve = false;
+    let curveTime = 0;
+    let isAccelerating = false;
+    let statusText = "¡Mantén la velocidad en la zona verde (250-320 km/h)!";
+    let statusColor = "#f59e0b";
+    let gameOver = false;
+    let gameWon = false;
+    let frameId;
+
+    // Escuchas
+    const handleKeyDown = (e) => {
+        if (e.code === 'Space') {
+            isAccelerating = true;
+            e.preventDefault();
+        }
+    };
+    const handleKeyUp = (e) => {
+        if (e.code === 'Space') {
+            isAccelerating = false;
+        }
+    };
+    const handleMouseDown = () => { isAccelerating = true; };
+    const handleMouseUp = () => { isAccelerating = false; };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    canvas.addEventListener('mousedown', handleMouseDown);
+    canvas.addEventListener('mouseup', handleMouseUp);
+    canvas.addEventListener('touchstart', handleMouseDown);
+    canvas.addEventListener('touchend', handleMouseUp);
+
+    // Bucle principal
+    function update() {
+        if (gameOver || gameWon) {
+            cancelAnimationFrame(frameId);
+            window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('keyup', handleKeyUp);
+            simulatorRunning[codigoReserva] = false;
+            return;
+        }
+
+        // Lógica de velocidad
+        if (isAccelerating) {
+            velocity += 1.5;
+        } else {
+            velocity -= 1.0;
+        }
+        if (velocity < 0) velocity = 0;
+        if (velocity > 350) velocity = 350;
+
+        // Avanzar distancia
+        distance += velocity / 100;
+
+        // Lógica de curvas aleatorias
+        if (!alertCurve && Math.random() < 0.005 && distance < totalDistance - 150) {
+            alertCurve = true;
+            curveTime = 120; // 2 segundos a 60 fps
+        }
+
+        if (alertCurve) {
+            curveTime--;
+            if (curveTime <= 0) {
+                // Fin de la curva: verificar si iba demasiado rápido
+                if (velocity > 200) {
+                    gameOver = true;
+                    statusText = "¡DESCARRILADO! Ibas demasiado rápido en la curva (> 200 km/h)";
+                    statusColor = "#ef4444";
+                    Swal.fire({
+                        icon: 'error',
+                        title: '¡Descarrilado!',
+                        text: 'Has entrado en la curva a demasiada velocidad. ¡Inténtalo de nuevo!',
+                        confirmButtonText: 'Aceptar'
+                    });
+                } else {
+                    alertCurve = false;
+                    statusText = "¡Excelente! Curva superada a velocidad segura.";
+                    statusColor = "#10b981";
+                }
+            } else {
+                statusText = "⚠️ ¡CURVA PRÓXIMA! Reduce la velocidad por debajo de 200 km/h";
+                statusColor = "#ef4444";
+            }
+        } else {
+            // Verificar zona verde de velocidad (250-320)
+            if (velocity >= 250 && velocity <= 320) {
+                statusText = "⚡ ¡Velocidad Perfecta! Sigue así.";
+                statusColor = "#10b981";
+            } else if (velocity > 320) {
+                statusText = "⚠️ ¡Demasiada velocidad! Reduce un poco.";
+                statusColor = "#f59e0b";
+            } else {
+                statusText = "🐢 Velocidad baja. ¡Acelera pulsando ESPACIO o Clic!";
+                statusColor = "#f59e0b";
+            }
+        }
+
+        // Condición de victoria
+        if (distance >= totalDistance) {
+            gameWon = true;
+            Swal.fire({
+                icon: 'success',
+                title: '¡Estación alcanzada a tiempo!',
+                text: 'Has conducido el AVE de forma eficiente. ¡Felicidades! Has ganado +100 Eco-Puntos en tu Pasaporte.',
+                confirmButtonText: '¡Genial!'
+            }).then(() => {
+                location.reload();
+            });
+        }
+
+        // Renderizar
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Fondo (cielo)
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Sol
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(600, 50, 30, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Montañas de fondo
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(0, 180);
+        ctx.lineTo(150, 110);
+        ctx.lineTo(350, 180);
+        ctx.lineTo(500, 100);
+        ctx.lineTo(700, 180);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vía del tren
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(0, 180);
+        ctx.lineTo(canvas.width, 180);
+        ctx.stroke();
+
+        // Traviesas de la vía simulando velocidad
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 3;
+        let offset = (distance * 3) % 50;
+        for (let x = -offset; x < canvas.width; x += 50) {
+            ctx.beginPath();
+            ctx.moveTo(x, 180);
+            ctx.lineTo(x - 8, 195);
+            ctx.stroke();
+        }
+
+        // El Tren AVE
+        ctx.fillStyle = "#2563eb";
+        ctx.beginPath();
+        ctx.moveTo(80, 140);
+        ctx.lineTo(240, 140);
+        ctx.lineTo(270, 160);
+        ctx.lineTo(270, 178);
+        ctx.lineTo(80, 178);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Ventanas del tren
+        ctx.fillStyle = "#93c5fd";
+        ctx.fillRect(100, 148, 25, 8);
+        ctx.fillRect(135, 148, 25, 8);
+        ctx.fillRect(170, 148, 25, 8);
+        ctx.fillRect(205, 148, 25, 8);
+        
+        // Cabina aerodinámica
+        ctx.fillStyle = "#1e3a8a";
+        ctx.beginPath();
+        ctx.moveTo(235, 148);
+        ctx.lineTo(250, 148);
+        ctx.lineTo(260, 160);
+        ctx.lineTo(235, 160);
+        ctx.closePath();
+        ctx.fill();
+
+        // Indicador de alerta de curva
+        if (alertCurve) {
+            ctx.fillStyle = "rgba(239, 68, 68, 0.15)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ef4444";
+            ctx.font = "bold 16px Arial";
+            ctx.fillText("⚠️ ¡CURVA PRÓXIMA! MAX 200 km/h", 230, 40);
+        }
+
+        // UI: Velocímetro
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(20, 20, 180, 26);
+        // Zona verde (250 a 320)
+        ctx.fillStyle = "#10b981";
+        ctx.fillRect(20 + (250 / 350) * 180, 20, ((320 - 250) / 350) * 180, 26);
+        // Barra actual
+        ctx.fillStyle = "#3b82f6";
+        ctx.fillRect(20, 22, (velocity / 350) * 180, 22);
+        
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px Arial";
+        ctx.fillText(Math.round(velocity) + " km/h", 30, 38);
+
+        // UI: Distancia/Progreso
+        ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+        ctx.fillRect(20, 215, canvas.width - 40, 10);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(20, 215, (distance / totalDistance) * (canvas.width - 40), 10);
+        
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px Arial";
+        ctx.fillText("Progreso del Viaje: " + Math.round((distance / totalDistance) * 100) + "%", 25, 240);
+
+        // Mensaje de estado superior centrado
+        ctx.fillStyle = statusColor;
+        ctx.font = "bold 13px Arial";
+        ctx.fillText(statusText, 250, 95);
+
+        frameId = requestAnimationFrame(update);
+    }
+
+    frameId = requestAnimationFrame(update);
+}
+</script>
+
+<script>
+let zenAudio = {
+    ctx: null,
+    isPlaying: false,
+    currentReserva: null,
+    
+    // Nodes
+    hissGain: null,
+    rainGain: null,
+    clickGain: null,
+    
+    // Audio Sources
+    noiseSource: null,
+    rainSource: null,
+    rhythmInterval: null
+};
+
+function initZenTrack(codigoReserva) {
+    zenAudio.currentReserva = codigoReserva;
+    const playBtn = document.getElementById('btn_play_' + codigoReserva);
+    if (zenAudio.isPlaying) {
+        playBtn.innerHTML = '<i class="bi bi-pause-fill me-1"></i> Detener Sonido Zen';
+        playBtn.className = "btn btn-danger fw-bold px-4";
+    } else {
+        playBtn.innerHTML = '<i class="bi bi-play-fill me-1"></i> Iniciar Sonido Zen';
+        playBtn.className = "btn btn-success fw-bold px-4";
+    }
+}
+
+function adjustZenVolume(type, val, codigoReserva) {
+    const pct = Math.round(val * 100) + '%';
+    document.getElementById('label_' + type + '_' + codigoReserva).innerText = pct;
+    
+    if (!zenAudio.ctx) return;
+    
+    if (type === 'hiss' && zenAudio.hissGain) {
+        zenAudio.hissGain.gain.setValueAtTime(val, zenAudio.ctx.currentTime);
+    } else if (type === 'rain' && zenAudio.rainGain) {
+        zenAudio.rainGain.gain.setValueAtTime(val * 0.4, zenAudio.ctx.currentTime);
+    } else if (type === 'click' && zenAudio.clickGain) {
+        zenAudio.clickGain.gain.setValueAtTime(val * 0.5, zenAudio.ctx.currentTime);
+    }
+}
+
+function stopZenTrack() {
+    if (!zenAudio.isPlaying) return;
+    
+    if (zenAudio.noiseSource) {
+        try { zenAudio.noiseSource.stop(); } catch(e){}
+    }
+    if (zenAudio.rainSource) {
+        try { zenAudio.rainSource.stop(); } catch(e){}
+    }
+    if (zenAudio.rhythmInterval) {
+        clearInterval(zenAudio.rhythmInterval);
+    }
+    
+    zenAudio.isPlaying = false;
+    if (zenAudio.currentReserva) {
+        const playBtn = document.getElementById('btn_play_' + zenAudio.currentReserva);
+        if (playBtn) {
+            playBtn.innerHTML = '<i class="bi bi-play-fill me-1"></i> Iniciar Sonido Zen';
+            playBtn.className = "btn btn-success fw-bold px-4";
+        }
+    }
+}
+
+function toggleZenPlay(codigoReserva) {
+    if (zenAudio.isPlaying) {
+        stopZenTrack();
+        return;
+    }
+    
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!zenAudio.ctx) {
+        zenAudio.ctx = new AudioContext();
+    }
+    
+    if (zenAudio.ctx.state === 'suspended') {
+        zenAudio.ctx.resume();
+    }
+    
+    const sampleRate = zenAudio.ctx.sampleRate;
+    const bufferSize = sampleRate * 2;
+    
+    // 1. Generate Cabin Hiss (Brownian Noise)
+    const noiseBuffer = zenAudio.ctx.createBuffer(1, bufferSize, sampleRate);
+    const noiseData = noiseBuffer.getChannelData(0);
+    let lastOut = 0.0;
+    for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        noiseData[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = noiseData[i];
+        noiseData[i] *= 3.5;
+    }
+    
+    zenAudio.noiseSource = zenAudio.ctx.createBufferSource();
+    zenAudio.noiseSource.buffer = noiseBuffer;
+    zenAudio.noiseSource.loop = true;
+    
+    const cabinFilter = zenAudio.ctx.createBiquadFilter();
+    cabinFilter.type = 'lowpass';
+    cabinFilter.frequency.setValueAtTime(400, zenAudio.ctx.currentTime);
+    
+    zenAudio.hissGain = zenAudio.ctx.createGain();
+    const hissVal = parseFloat(document.getElementById('vol_hiss_' + codigoReserva).value);
+    zenAudio.hissGain.gain.setValueAtTime(hissVal, zenAudio.ctx.currentTime);
+    
+    zenAudio.noiseSource.connect(cabinFilter);
+    cabinFilter.connect(zenAudio.hissGain);
+    zenAudio.hissGain.connect(zenAudio.ctx.destination);
+    
+    // 2. Generate Rain (High Frequency Crackles)
+    const rainBuffer = zenAudio.ctx.createBuffer(1, bufferSize, sampleRate);
+    const rainData = rainBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+        rainData[i] = Math.random() * 2 - 1;
+    }
+    
+    zenAudio.rainSource = zenAudio.ctx.createBufferSource();
+    zenAudio.rainSource.buffer = rainBuffer;
+    zenAudio.rainSource.loop = true;
+    
+    const rainFilter = zenAudio.ctx.createBiquadFilter();
+    rainFilter.type = 'highpass';
+    rainFilter.frequency.setValueAtTime(2500, zenAudio.ctx.currentTime);
+    
+    zenAudio.rainGain = zenAudio.ctx.createGain();
+    const rainVal = parseFloat(document.getElementById('vol_rain_' + codigoReserva).value);
+    zenAudio.rainGain.gain.setValueAtTime(rainVal * 0.4, zenAudio.ctx.currentTime);
+    
+    zenAudio.rainSource.connect(rainFilter);
+    rainFilter.connect(zenAudio.rainGain);
+    zenAudio.rainGain.connect(zenAudio.ctx.destination);
+    
+    // 3. Track Rhythm (Clicks)
+    zenAudio.clickGain = zenAudio.ctx.createGain();
+    const clickVal = parseFloat(document.getElementById('vol_click_' + codigoReserva).value);
+    zenAudio.clickGain.gain.setValueAtTime(clickVal * 0.5, zenAudio.ctx.currentTime);
+    zenAudio.clickGain.connect(zenAudio.ctx.destination);
+    
+    function triggerTrackClick() {
+        if (!zenAudio.ctx || zenAudio.ctx.state === 'suspended') return;
+        
+        let osc = zenAudio.ctx.createOscillator();
+        let gain = zenAudio.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(zenAudio.clickGain);
+        
+        osc.frequency.setValueAtTime(80, zenAudio.ctx.currentTime);
+        gain.gain.setValueAtTime(0.5, zenAudio.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, zenAudio.ctx.currentTime + 0.08);
+        
+        osc.start();
+        osc.stop(zenAudio.ctx.currentTime + 0.1);
+        
+        setTimeout(() => {
+            if (!zenAudio.isPlaying) return;
+            let osc2 = zenAudio.ctx.createOscillator();
+            let gain2 = zenAudio.ctx.createGain();
+            osc2.connect(gain2);
+            gain2.connect(zenAudio.clickGain);
+            
+            osc2.frequency.setValueAtTime(75, zenAudio.ctx.currentTime);
+            gain2.gain.setValueAtTime(0.35, zenAudio.ctx.currentTime);
+            gain2.gain.exponentialRampToValueAtTime(0.01, zenAudio.ctx.currentTime + 0.08);
+            
+            osc2.start();
+            osc2.stop(zenAudio.ctx.currentTime + 0.1);
+        }, 150);
+    }
+    
+    zenAudio.noiseSource.start(0);
+    zenAudio.rainSource.start(0);
+    
+    triggerTrackClick();
+    zenAudio.rhythmInterval = setInterval(triggerTrackClick, 1800);
+    
+    zenAudio.isPlaying = true;
+    
+    const playBtn = document.getElementById('btn_play_' + codigoReserva);
+    playBtn.innerHTML = '<i class="bi bi-pause-fill me-1"></i> Detener Sonido Zen';
+    playBtn.className = "btn btn-danger fw-bold px-4";
+}
+</script>
+{% endblock %}

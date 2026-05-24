@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark pt-3">
+                <h3 class="mb-0">Modificar Asiento</h3>
+            </div>
+            <div class="card-body">
+                <p>Estás modificando el asiento de la reserva: <strong>{{ billete.codigo_reserva }}</strong></p>
+                <p>Viaje: {{ billete.viaje.ruta.origen }} a {{ billete.viaje.ruta.destino }}</p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <h5 class="mt-4 mb-3">Elige un nuevo asiento disponible</h5>
+                    
+                    <div class="row g-3">
+                        {% for asiento in asientos_libres %}
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-check border rounded p-3 text-center d-flex flex-column align-items-center bg-light hover-shadow h-100" style="cursor: pointer;" onclick="document.getElementById('asiento_{{ asiento.id }}').checked = true;">
+                                <input class="form-check-input mb-2" type="radio" name="nuevo_asiento_id" id="asiento_{{ asiento.id }}" value="{{ asiento.id }}" required>
+                                <label class="form-check-label w-100 stretched-link" for="asiento_{{ asiento.id }}">
+                                    <strong>Coche {{ asiento.coche }} - N° {{ asiento.numero }}</strong><br>
+                                    <small class="text-muted">{{ asiento.get_clase_display }} | {{ asiento.get_posicion_display }}</small>
+                                </label>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <div class="alert alert-danger">No hay asientos disponibles para modificar.</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-4 text-end">
+                        <a href="{% url 'detalle_reserva' billete.codigo_reserva %}" class="btn btn-secondary me-2">Cancelar</a>
+                        {% if asientos_libres %}
+                        <button type="submit" class="btn btn-primary">Confirmar Cambio de Asiento</button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

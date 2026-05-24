@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pase de Abordaje - {{ billete.codigo_reserva }}</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7fafc; padding: 20px; }
+        .ticket-box {
+            border: 2px dashed #cbd5e0;
+            padding: 30px;
+            background-color: #fff;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 20px; font-size: 10pt; }
+        th { background-color: #2b6cb0; color: white; font-weight: bold; text-align: left; padding: 10px; border: 1px solid #2b6cb0; }
+        td { padding: 10px; border: 1px solid #e2e8f0; }
+        .badge-pagado { background-color: #c6f6d5; color: #22543d; font-weight: bold; padding: 5px 10px; border-radius: 4px; display: inline-block; }
+        .qr-box { border: 2px solid #2d3748; padding: 10px; text-align: center; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="ticket-box">
+        <table style="width:100%; border:none; margin:0;">
+            <tr style="background:none;">
+                <td style="border:none; width:70%; padding:0;">
+                    <h2 style="margin:0; color:#1a365d;">PASE DE ABORDAJE - BILLETE ELECTRÓNICO</h2>
+                    <p style="margin-top:10px; font-size:12pt;"><strong>Localizador de Reserva:</strong> <span style="font-family:monospace; font-size:14pt; color:#2b6cb0;">{{ billete.codigo_reserva }}</span></p>
+                </td>
+                <td style="border:none; width:30%; text-align:right; padding:0;">
+                    <span class="badge-pagado">ESTADO: PAGADO</span>
+                </td>
+            </tr>
+        </table>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Detalles del Pasajero</th>
+                    <th>Tren / Operador</th>
+                    <th>Coche / Vagón</th>
+                    <th>Asiento Asignado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ billete.usuario.get_full_name|default:billete.usuario.username }}<br><small>ID Usuario: #{{ billete.usuario.id }}</small></td>
+                    <td>{{ billete.viaje.tren.nombre }}<br><small>{{ billete.viaje.tren.get_modelo_display }}</small></td>
+                    <td>Coche {{ billete.asiento.coche|stringformat:"02d" }}</td>
+                    <td>Asiento {{ billete.asiento.numero }} ({{ billete.asiento.get_posicion_display }})<br><small>Clase {{ billete.asiento.get_clase_display }}</small></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Estación de Origen</th>
+                    <th>Estación de Destino</th>
+                    <th>Fecha y Hora de Salida</th>
+                    <th>Fecha y Hora de Llegada</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>{{ billete.viaje.ruta.origen }}</strong></td>
+                    <td><strong>{{ billete.viaje.ruta.destino }}</strong></td>
+                    <td>{{ billete.viaje.hora_salida|date:"d/m/Y" }}<br>{{ billete.viaje.hora_salida|date:"H:i" }} H</td>
+                    <td>{{ billete.viaje.hora_llegada|date:"d/m/Y" }}<br>{{ billete.viaje.hora_llegada|date:"H:i" }} H</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table style="width:100%; border:none; margin-top:20px; background:none;">
+            <tr style="background:none;">
+                <td style="border:none; width:70%; vertical-align:top; font-size:9pt; color:#718096; text-align:justify; padding-left:0;">
+                    <strong>INFORMACIÓN CRÍTICA AL PASAJERO:</strong><br><br>
+                    1. Por favor, preséntese en el control de acceso a la vía al menos 15 minutos antes de la salida programada del tren.<br>
+                    2. Este billete es nominativo e intransferible. Es obligatorio mostrar un documento de identidad válido junto con este pase.<br>
+                    3. Dado que este billete ya ha sido emitido con estado <strong>PAGADO</strong>, no se admiten modificaciones ni anulaciones directas desde el portal web de la aplicación de acuerdo con los términos de contratación aceptados.
+                </td>
+                <td style="border:none; width:30%; text-align:right; vertical-align:middle; padding-right:0;">
+                    <div class="qr-box">
+                        <img src="data:image/png;base64,{{ qr_image_base64 }}" alt="QR Code" width="120" height="120">
+                        <div style="font-size:8pt; color:#2d3748; font-family:monospace; margin-top:5px; font-weight:bold;">VALIDACIÓN VÍA APP</div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+        
+        <div style="text-align:center; margin-top: 30px;">
+            <button onclick="window.print()" style="padding: 10px 20px; background-color: #2b6cb0; color: white; border: none; cursor: pointer; border-radius: 5px; font-weight: bold;">Imprimir Billete</button>
+        </div>
+    </div>
+</body>
+</html>

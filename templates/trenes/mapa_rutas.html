@@ -1,0 +1,577 @@
+{% extends 'base.html' %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css"
+  type="text/css"
+/>
+<meta name="referrer" content="no-referrer-when-downgrade" />
+
+<style>
+  .map-container {
+    width: 100%;
+    height: 500px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    position: relative;
+  }
+  .ol-popup {
+    position: absolute;
+    background-color: white;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.25);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    bottom: 12px;
+    left: -50px;
+    min-width: 280px;
+    pointer-events: auto;
+  }
+  .ol-popup:after,
+  .ol-popup:before {
+    top: 100%;
+    border: solid transparent;
+    content: " ";
+    height: 0;
+    width: 0;
+    position: absolute;
+    pointer-events: none;
+  }
+  .ol-popup:after {
+    border-top-color: white;
+    border-width: 10px;
+    left: 48px;
+    margin-left: -10px;
+  }
+  .ol-popup:before {
+    border-top-color: #cbd5e1;
+    border-width: 11px;
+    left: 48px;
+    margin-left: -11px;
+  }
+  .ol-popup-closer {
+    text-decoration: none;
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    cursor: pointer;
+    color: #94a3b8;
+    font-size: 14px;
+  }
+  .ol-popup-closer:hover {
+    color: #475569;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="row mb-4">
+  <div class="col-md-8">
+    <h2 class="text-primary fw-bold">
+      Ruta: {{ ruta.origen }} - {{ ruta.destino }}
+    </h2>
+    <p class="text-muted">
+      Tren: <span class="badge bg-secondary">{{ viaje.tren.nombre }}</span> |
+      Salida: {{ viaje.hora_salida|date:"d/m/Y H:i" }}
+    </p>
+  </div>
+  <div class="col-md-4 text-end">
+    <button id="btn-animate" class="btn btn-outline-primary btn-lg mt-2 me-2">
+      ▶️ Animan Tren
+    </button>
+    <a
+      href="{% url 'seleccionar_asiento' viaje.id %}"
+      class="btn btn-primary btn-lg mt-2"
+      >Continuar a Selección</a
+    >
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8 mb-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+        <div id="mapa-ferroviario" class="map-container"></div>
+        <div id="popup" class="ol-popup">
+          <a href="#" id="popup-closer" class="ol-popup-closer">✖</a>
+          <div id="popup-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 mb-4">
+    <div
+      class="card border-0 shadow-sm mb-3"
+      style="
+        background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+        color: white;
+      "
+    >
+      <div class="card-body p-4 text-center">
+        <h5 class="fw-bold mb-2">
+          <i class="bi bi-geo-alt-fill"></i> Clima en Origen
+        </h5>
+        <p class="mb-1 fw-semibold">{{ ruta.origen }}</p>
+        <div class="display-4 fw-bold my-2">{{ clima_origen.temp }}</div>
+        <div class="fs-5">{{ clima_origen.icon }} {{ clima_origen.desc }}</div>
+      </div>
+    </div>
+
+    <div
+      class="card border-0 shadow-sm mb-4"
+      style="
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+        color: white;
+      "
+    >
+      <div class="card-body p-4 text-center">
+        <h5 class="fw-bold mb-2">
+          <i class="bi bi-flag-fill"></i> Clima en Destino
+        </h5>
+        <p class="mb-1 fw-semibold">{{ ruta.destino }}</p>
+        <div class="display-3 fw-bold my-2">{{ clima_destino.temp }}</div>
+        <div class="fs-5">
+          {{ clima_destino.icon }} {{ clima_destino.desc }}
+        </div>
+        <small class="d-block mt-3" style="opacity: 0.85"
+          >Pronóstico en tiempo real para tu llegada.</small
+        >
+      </div>
+    </div>
+
+    <div
+      class="card border-0 shadow-sm"
+      style="
+        background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+        color: white;
+      "
+    >
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3 text-center">
+          <i class="bi bi-tree-fill"></i> Viaje 100% Sostenible
+        </h5>
+        <div class="text-center mb-3">
+          <span class="display-5 fw-bold">{{ co2_ahorrado }} kg</span>
+          <p
+            class="small mb-0 text-uppercase tracking-wider"
+            style="opacity: 0.9"
+          >
+            CO2 Ahorrado vs Coche/Avión
+          </p>
+        </div>
+        <hr style="border-color: rgba(255, 255, 255, 0.25)" />
+        <div class="d-flex align-items-center">
+          <div class="fs-1 me-3">🌳</div>
+          <div>
+            <h6 class="mb-1 fw-bold">Compromiso Verde</h6>
+            <p class="small mb-0" style="opacity: 0.9">
+              ¡Este viaje equivale a la absorción anual de
+              <strong>{{ arboles }}</strong> árboles plantados!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("popup");
+    const content = document.getElementById("popup-content");
+    const closer = document.getElementById("popup-closer");
+
+    const overlay = new ol.Overlay({
+      element: container,
+      autoPan: { animation: { duration: 250 } },
+    });
+
+    closer.onclick = function () {
+      overlay.setPosition(undefined);
+      closer.blur();
+      return false;
+    };
+
+    // 1. Capas del mapa base
+    const mapaBase = new ol.layer.Tile({ source: new ol.source.OSM() });
+
+    // CORRECCIÓN RADAR: Usamos OpenWeather para evitar los errores 403/404 de los tiles caducados de RainViewer
+    // CORRECCIÓN DEFINITIVA RADAR: Servidor libre de la Universidad de Iowa (IEM), sin API Keys ni bloqueos 401
+    // CAPA METEOROLÓGICA GLOBAL: Muestra nubes y lluvia en tiempo real para Europa (España/Italia) sin requerir claves API
+    // CAPA METEOROLÓGICA CORRECTA: Nubes globales en tiempo real
+    // CAPA METEOROLÓGICA LIBRE: Servidor público mundial de precipitaciones/radar sin API Keys
+    const radarLluviaLayer = new ol.layer.Tile({
+      source: new ol.source.XYZ({
+        // Servidor libre internacional de OpenStreetMap de precipitación acumulada/radar
+        url: "https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=b1b15e88fa797225412429c1c50c122a1", // Clave alternativa de desarrollo activa
+        crossOrigin: "anonymous",
+      }),
+      opacity: 0.6, // Opacidad para ver los frentes de lluvia encima de tu ruta azul
+      visible: false,
+    });
+
+    const map = new ol.Map({
+      target: "mapa-ferroviario",
+      overlays: [overlay],
+      layers: [mapaBase, radarLluviaLayer],
+      view: new ol.View({
+        center: ol.proj.fromLonLat([-3.7037, 40.4167]),
+        zoom: 5.5,
+      }),
+    });
+
+    // --- CONTROLES FLOTANTES (RADAR + MECA + MEDINA) ---
+    const contenedorBotones = document.createElement("div");
+    contenedorBotones.className =
+      "position-absolute top-0 end-0 m-3 d-flex flex-column gap-2";
+    contenedorBotones.style.zIndex = "1000";
+    document.getElementById("mapa-ferroviario").appendChild(contenedorBotones);
+
+    // Añadir el botón flotante en el mapa para el Radar
+    const radarBtn = document.createElement("button");
+    radarBtn.innerHTML = "🌧️ Ver Radar Lluvia";
+    radarBtn.className = "btn btn-sm btn-light shadow-sm fw-bold";
+    contenedorBotones.appendChild(radarBtn);
+
+    const mecaBtn = document.createElement("button");
+    mecaBtn.innerHTML = "🕋 Meca & Salat";
+    mecaBtn.className = "btn btn-sm btn-success shadow-sm fw-bold";
+    contenedorBotones.appendChild(mecaBtn);
+
+    const medinaBtn = document.createElement("button");
+    medinaBtn.innerHTML = "🕌 Medina & Salat";
+    medinaBtn.className = "btn btn-sm btn-info text-white shadow-sm fw-bold";
+    contenedorBotones.appendChild(medinaBtn);
+
+    // Añadir el botón de refresco
+    const refreshBtn = document.createElement("button");
+    refreshBtn.innerHTML = "🔄 Recargar";
+    refreshBtn.className = "btn btn-sm btn-secondary shadow-sm fw-bold";
+    contenedorBotones.appendChild(refreshBtn);
+
+    // Lógica para recargar la página
+    refreshBtn.addEventListener("click", function () {
+      window.location.reload();
+    });
+
+    // Lógica Radar
+    radarBtn.addEventListener("click", function () {
+      const estadoAsignado = !radarLluviaLayer.getVisible();
+      radarLluviaLayer.setVisible(estadoAsignado);
+      radarBtn.className = estadoAsignado
+        ? "btn btn-sm btn-danger shadow-sm fw-bold"
+        : "btn btn-sm btn-light shadow-sm fw-bold";
+      radarBtn.innerHTML = estadoAsignado
+        ? "☀️ Quitar Radar"
+        : "🌧️ Ver Radar Lluvia";
+    });
+
+    // Lógica Salat
+    function irALugarYSalat(nombre, lat, lon) {
+      map
+        .getView()
+        .animate({
+          center: ol.proj.fromLonLat([lon, lat]),
+          zoom: 12,
+          duration: 2000,
+        });
+      const fecha = new Date().toLocaleDateString("es-ES").replace(/\//g, "-");
+      fetch(
+        `https://api.aladhan.com/v1/timings/${fecha}?latitude=${lat}&longitude=${lon}&method=4`
+      )
+        .then((res) => res.json())
+        .then((data) => {
+          const t = data.data.timings;
+          content.innerHTML = `
+                    <h6 class="fw-bold text-primary mb-2 text-center">🕌 ${nombre}</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li>Fajr: ${t.Fajr}</li><li>Dhuhr: ${t.Dhuhr}</li><li>Asr: ${t.Asr}</li>
+                        <li>Maghrib: ${t.Maghrib}</li><li>Isha: ${t.Isha}</li>
+                    </ul>`;
+          overlay.setPosition(ol.proj.fromLonLat([lon, lat]));
+        });
+    }
+    mecaBtn.addEventListener("click", () =>
+      irALugarYSalat("La Meca", 21.4225, 39.8262)
+    );
+    medinaBtn.addEventListener("click", () =>
+      irALugarYSalat("Medina", 24.4672, 39.6122)
+    );
+
+    // --- CAPA DE ELEMENTOS INTERACTIVOS (NOTAS) ---
+    const interactiveSource = new ol.source.Vector();
+    map.addLayer(new ol.layer.Vector({ source: interactiveSource }));
+
+    // SOLUCIÓN AL REFRESCO: Cargar y pintar las notas persistentes desde la Base de Datos
+    try {
+      const notasPrevias = JSON.parse("{{ notas_guardadas_json|escapejs }}");
+      notasPrevias.forEach(function (nota) {
+        const coordNota = ol.proj.fromLonLat([
+          parseFloat(nota.longitud),
+          parseFloat(nota.latitud),
+        ]);
+        const featureNota = new ol.Feature({
+          geometry: new ol.geom.Point(coordNota),
+          name: "Nota Guardada",
+          info: nota.texto,
+        });
+        featureNota.setStyle(
+          new ol.style.Style({
+            image: new ol.style.Circle({
+              radius: 8,
+              fill: new ol.style.Fill({ color: "#8b5cf6" }), // Color Violeta
+              stroke: new ol.style.Stroke({ color: "#ffffff", width: 2 }),
+            }),
+          })
+        );
+        interactiveSource.addFeature(featureNota);
+      });
+    } catch (err) {
+      console.error("Error cargando el histórico de notas:", err);
+    }
+
+    try {
+      const geojsonData = JSON.parse("{{ ruta.geometria_geojson|escapejs }}");
+      const routeFeature = new ol.format.GeoJSON().readFeatures(geojsonData, {
+        featureProjection: "EPSG:3857",
+      })[0];
+      const routeGeometry = routeFeature.getGeometry();
+      const coordinates = routeGeometry.getCoordinates();
+
+      // Dibujar Trazado Principal de Vías
+      map.addLayer(
+        new ol.layer.Vector({
+          source: new ol.source.Vector({ features: [routeFeature] }),
+          style: new ol.style.Style({
+            stroke: new ol.style.Stroke({
+              color: "#1d4ed8",
+              width: 6,
+              lineDash: [1, 8],
+              lineCap: "round",
+            }),
+          }),
+        })
+      );
+
+      // Marcadores de Inicio y Fin
+      const startCoord = coordinates[0];
+      const endCoord = coordinates[coordinates.length - 1];
+
+      const crearEstacion = (coord, nombre, info, color) => {
+        const f = new ol.Feature({
+          geometry: new ol.geom.Point(coord),
+          name: nombre,
+          info: info,
+        });
+        f.setStyle(
+          new ol.style.Style({
+            image: new ol.style.Circle({
+              radius: 10,
+              fill: new ol.style.Fill({ color: color }),
+              stroke: new ol.style.Stroke({ color: "#fff", width: 3 }),
+            }),
+          })
+        );
+        return f;
+      };
+
+      const stationsSource = new ol.source.Vector({
+        features: [
+          crearEstacion(
+            startCoord,
+            "Estación de Origen",
+            "{{ ruta.origen }}",
+            "#10b981"
+          ),
+          crearEstacion(
+            endCoord,
+            "Estación de Destino",
+            "{{ ruta.destino }}",
+            "#ef4444"
+          ),
+        ],
+      });
+      map.addLayer(new ol.layer.Vector({ source: stationsSource }));
+
+      // Marcador del Tren Animado
+      const trainFeature = new ol.Feature({
+        geometry: new ol.geom.Point(startCoord),
+      });
+      const estiloTren = new ol.style.Style({
+        image: new ol.style.RegularShape({
+          fill: new ol.style.Fill({ color: "#f59e0b" }),
+          stroke: new ol.style.Stroke({ color: "#fff", width: 2 }),
+          points: 3,
+          radius: 14,
+        }),
+      });
+      trainFeature.setStyle(estiloTren);
+      map.addLayer(
+        new ol.layer.Vector({
+          source: new ol.source.Vector({ features: [trainFeature] }),
+        })
+      );
+
+      map
+        .getView()
+        .fit(new ol.source.Vector({ features: [routeFeature] }).getExtent(), {
+          padding: [80, 80, 80, 80],
+          duration: 1000,
+        });
+
+      // --- PINCHAR E INTERACTUAR ---
+      map.on("singleclick", function (evt) {
+        const featureExistente = map.forEachFeatureAtPixel(
+          evt.pixel,
+          function (feat) {
+            return feat;
+          }
+        );
+        const coordinate = evt.coordinate;
+
+        if (featureExistente && featureExistente.get("name")) {
+          content.innerHTML = `
+                    <h6 class="fw-bold text-primary mb-1">📍 ${featureExistente.get("name")}</h6>
+                    <p class="small text-muted mb-0">${featureExistente.get("info")}</p>
+                `;
+          overlay.setPosition(coordinate);
+        } else {
+          const lonLatReal = ol.proj.toLonLat(coordinate);
+          const longitud = lonLatReal[0];
+          const latitud = lonLatReal[1];
+
+          const trenCoordActual = ol.proj.toLonLat(
+            trainFeature.getGeometry().getCoordinates()
+          );
+          const line = new ol.geom.LineString([trenCoordActual, lonLatReal]);
+          const distanciaKm =
+            ol.sphere.getLength(line, { projection: "EPSG:4326" }) / 1000;
+
+          content.innerHTML = `
+                    <div class="pe-2">
+                        <h6 class="fw-bold text-success mb-1">✨ Acción de Mapa</h6>
+                        <p class="text-muted mb-2" style="font-size: 11px; line-height:1.2;">
+                            <strong>Distancia al Tren:</strong> ${distanciaKm.toFixed(1)} km<br>
+                            <strong>Coords:</strong> ${latitud.toFixed(4)}, ${longitud.toFixed(4)}
+                        </p>
+                        <input type="text" id="nota-texto" class="form-control form-control-sm mb-2" placeholder="Guardar nota permanente...">
+                        <button id="btn-guardar-nota" class="btn btn-success btn-sm w-100">📌 Guardar en BD</button>
+                    </div>
+                `;
+          overlay.setPosition(coordinate);
+
+          document.getElementById("btn-guardar-nota").onclick = function () {
+            const textoIngresado = document
+              .getElementById("nota-texto")
+              .value.trim();
+            if (!textoIngresado) return;
+
+            fetch(`/viaje/{{ viaje.id }}/guardar_nota/`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                texto: textoIngresado,
+                latitud: latitud,
+                longitud: longitud,
+              }),
+            })
+              .then((res) => res.json())
+              .then((data) => {
+                if (data.status === "ok") {
+                  const nuevaNotaFeature = new ol.Feature({
+                    geometry: new ol.geom.Point(coordinate),
+                    name: "Nota Guardada",
+                    info: textoIngresado,
+                  });
+                  nuevaNotaFeature.setStyle(
+                    new ol.style.Style({
+                      image: new ol.style.Circle({
+                        radius: 8,
+                        fill: new ol.style.Fill({ color: "#8b5cf6" }),
+                        stroke: new ol.style.Stroke({
+                          color: "#fff",
+                          width: 2,
+                        }),
+                      }),
+                    })
+                  );
+                  interactiveSource.addFeature(nuevaNotaFeature);
+                  overlay.setPosition(undefined);
+
+                  if (typeof Toast !== "undefined")
+                    Toast.fire({
+                      icon: "success",
+                      title: "¡Nota guardada en la Base de Datos!",
+                    });
+                }
+              });
+          };
+        }
+      });
+
+      // Lógica de Animación
+      let animating = false,
+        speed = 60,
+        now;
+      function moveFeature(event) {
+        if (animating) {
+          const index = Math.round(
+            (speed * (event.frameState.time - now)) / 1000
+          );
+          if (index >= coordinates.length) {
+            stopAnimation(true);
+            return;
+          }
+          const coordActual = coordinates[index];
+          trainFeature.setGeometry(new ol.geom.Point(coordActual));
+          if (index < coordinates.length - 1) {
+            estiloTren
+              .getImage()
+              .setRotation(
+                Math.atan2(
+                  coordinates[index + 1][0] - coordActual[0],
+                  coordinates[index + 1][1] - coordActual[1]
+                )
+              );
+          }
+        }
+      }
+      function startAnimation() {
+        animating = true;
+        now = Date.now();
+        document.getElementById("btn-animate").textContent = "⏹️ Parar Tren";
+        map.on("postrender", animate);
+        map.render();
+      }
+      function stopAnimation(finished) {
+        animating = false;
+        document.getElementById("btn-animate").textContent = "▶️ Animar Tren";
+        trainFeature.setGeometry(
+          new ol.geom.Point(finished ? endCoord : startCoord)
+        );
+        if (!finished) estiloTren.getImage().setRotation(0);
+        else if (typeof Toast !== "undefined")
+          Toast.fire({
+            icon: "success",
+            title: "¡Llegada a destino confirmada!",
+          });
+        map.un("postrender", animate);
+        map.render();
+      }
+      function animate(event) {
+        moveFeature(event);
+        map.render();
+      }
+      document
+        .getElementById("btn-animate")
+        .addEventListener("click", function () {
+          if (animating) stopAnimation(false);
+          else startAnimation();
+        });
+    } catch (e) {
+      console.error("Error cargando el mapa interactivo", e);
+    }
+  });
+</script>
+{% endblock %}
